@@ -1,5 +1,11 @@
 # Stockwise · Inventory management
 
+<!-- real-dashboard-screenshot:start -->
+![Stockwise — painel de estoque](docs/dashboard.png)
+
+Real interface — fictional demo data, captured from the running application.
+<!-- real-dashboard-screenshot:end -->
+
 **Products, stock movements and profitability, in one responsive application.**
 
 [Documentação em português](README.md)

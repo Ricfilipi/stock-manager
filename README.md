@@ -1,5 +1,11 @@
 # Stockwise · Gestão de estoque
 
+<!-- real-dashboard-screenshot:start -->
+![Stockwise — painel de estoque](docs/dashboard.png)
+
+Interface real — dados fictícios de demonstração, capturados da aplicação em execução.
+<!-- real-dashboard-screenshot:end -->
+
 **Controle de produtos, movimentações e rentabilidade, em um único sistema.**
 
 [English documentation](README.en.md)
