@@ -1,0 +1,161 @@
+name: Capture real portfolio dashboard
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-screenshots.yml'
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-screenshots-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  real-screenshot:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install a pinned test browser outside the checkout
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-shot-tools" --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          node "$RUNNER_TEMP/portfolio-shot-tools/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Capture genuine demo data dashboards
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { spawn, execFileSync } from 'node:child_process';
+          import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+          import { createRequire } from 'node:module';
+          import { join, relative } from 'node:path';
+          import { tmpdir } from 'node:os';
+          const require = createRequire(join(process.env.RUNNER_TEMP,'portfolio-shot-tools/package.json'));
+          const { chromium } = require('playwright');
+          const config = {
+            'finance-dashboard': {folder:'finance-dashboard', entry:'src/server.ts', selector:'.metrics .metric', ready:'.bar.income', title:'Fluxo — dashboard financeiro'},
+            'smart-crm-studio': {folder:'smart-crm', entry:'server.js', selector:'.metric-grid .metric',ready:'.deal', title:'Smart CRM Studio — funil de vendas'},
+            'stock-manager': {folder:'stock-manager', entry:'src/server.js', selector:'#metrics .metric',ready:'#salesChart svg',title:'Stockwise — painel de estoque'}
+          };
+          const packageName = dir => existsSync(join(dir,'package.json')) ? JSON.parse(readFileSync(join(dir,'package.json'),'utf8')).name : '';
+          const root = process.cwd();
+          const rootPkg = packageName(root);
+          const projects = config[rootPkg] ? [[root,config[rootPkg]]] : Object.entries(config).map(([name,c])=>[join(root,c.folder),c,name]).filter(([dir,,name])=>packageName(dir)===name).map(([dir,c])=>[dir,c]);
+          assert.ok(projects.length > 0,'No known portfolio application in checkout');
+          const temp = mkdtempSync(join(tmpdir(),'portfolio-ui-'));
+          const changed = [];
+          let browser;
+          const screenshots=[];
+          function record(path){changed.push(relative(root,path));}
+          function addReadmeImage(path,src,title,english=false){
+            const source=readFileSync(path,'utf8');
+            const start='<!-- real-dashboard-screenshot:start -->';
+            const end='<!-- real-dashboard-screenshot:end -->';
+            const caption=english?'Real interface — fictional demo data, captured from the running application.':'Interface real — dados fictícios de demonstração, capturados da aplicação em execução.';
+            const section=[start,`![${title}](${src})`,'',caption,end].join('\n');
+            let next;
+            if(source.includes(start)&&source.includes(end)){
+              const a=source.indexOf(start),b=source.indexOf(end,a)+end.length;
+              next=source.slice(0,a)+section+source.slice(b);
+            } else {
+              assert.match(source,/^# .+\n/m,'README main heading not found');
+              next=source.replace(/^# .+\n/m,match=>match+'\n'+section+'\n');
+            }
+            if(next!==source)writeFileSync(path,next);
+            record(path);
+          }
+          async function stop(child){
+            if(child.exitCode!==null||child.signalCode!==null)return;
+            child.kill('SIGTERM');
+            await Promise.race([new Promise(resolve=>child.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2500))]);
+            if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');
+          }
+          try {
+            browser=await chromium.launch({headless:true});
+            for(const [dir,c] of projects){
+              execFileSync('npm',['test'],{cwd:dir,stdio:'inherit',timeout:120000});
+              const db=join(temp,c.folder+'.sqlite');
+              const port=4171;
+              const origin='http://127.0.0.1:'+port;
+              const server=spawn(process.execPath,[c.entry],{cwd:dir,env:{...process.env,HOST:'127.0.0.1',PORT:String(port),DB_PATH:db,CRM_DB_PATH:db,SEED:'1',DEMO_SEED:'1',OPENAI_API_KEY:'',OPENAI_MODEL:''},stdio:'inherit'});
+              let context;
+              try {
+                let started=false;
+                for(let i=0;i<80;i++){
+                  if(server.exitCode!==null||server.signalCode!==null)throw Error('Application exited before startup');
+                  try{if((await fetch(origin,{signal:AbortSignal.timeout(1000)})).ok){started=true;break;}}catch{}
+                  await new Promise(resolve=>setTimeout(resolve,125));
+                }
+                assert.ok(started,'Application did not start');
+                context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,colorScheme:'light',locale:'pt-BR',timezoneId:'America/Sao_Paulo',reducedMotion:'reduce'});
+                // The capture must use only the running, synthetic local demo.
+                await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+                const page=await context.newPage();
+                const errors=[];
+                page.on('pageerror',error=>errors.push(error.message));
+                const response=await page.goto(origin,{waitUntil:'networkidle'});
+                assert.ok(response?.ok(),'Dashboard failed HTTP response');
+                await page.waitForFunction(sel=>document.querySelectorAll(sel).length===4,c.selector);
+                await page.locator(c.ready).first().waitFor({state:'visible'});
+                for(const metric of await page.locator(c.selector).all()){
+                  assert.ok(await metric.isVisible(),'Dashboard metric is not visible');
+                  assert.ok((await metric.innerText()).trim().length>0,'Dashboard metric is empty');
+                }
+                await page.evaluate(()=>document.fonts.ready);
+                assert.deepEqual(errors,[],'Browser errors before screenshot');
+                mkdirSync(join(dir,'docs'),{recursive:true});
+                const image=join(dir,'docs/dashboard.png');
+                await page.screenshot({path:image,fullPage:true,animations:'disabled'});
+                const png=readFileSync(image);
+                assert.ok(png.length>1000&&png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),'Expected actual PNG capture');
+                record(image);
+                addReadmeImage(join(dir,'README.md'),'docs/dashboard.png',c.title);
+                if(existsSync(join(dir,'README.en.md')))addReadmeImage(join(dir,'README.en.md'),'docs/dashboard.png',c.title,true);
+                screenshots.push({title:c.title,path:relative(root,image)});
+                console.log('Captured actual dashboard:',relative(root,image));
+              }finally{
+                await context?.close();
+                await stop(server);
+              }
+            }
+            if(!config[rootPkg]&&projects.length>1&&existsSync(join(root,'README.md'))){
+              const path=join(root,'README.md');
+              const source=readFileSync(path,'utf8');
+              const start='<!-- portfolio-real-dashboards:start -->',end='<!-- portfolio-real-dashboards:end -->';
+              const section=[start,'## Capturas reais das interfaces','','Dados fictícios em aplicações locais.','',...screenshots.flatMap(s=>[`### ${s.title}`,`![${s.title}](${s.path})`,'']),end].join('\n');
+              let next;
+              if(source.includes(start)&&source.includes(end)){
+                const a=source.indexOf(start),b=source.indexOf(end,a)+end.length;
+                next=source.slice(0,a)+section+source.slice(b);
+              }else next=source+'\n\n'+section+'\n';
+              writeFileSync(path,next);record(path);
+            }
+            writeFileSync(join(process.env.RUNNER_TEMP,'portfolio-shot-paths'),[...new Set(changed)].join('\n')+'\n');
+          }finally{
+            await browser?.close();
+            rmSync(temp,{recursive:true,force:true});
+          }
+          JS
+      - name: Commit only generated screenshot and README references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          git add --pathspec-from-file="$RUNNER_TEMP/portfolio-shot-paths"
+          if git diff --cached --quiet; then
+            echo "Screenshots already current."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: add screenshots from running demo interfaces'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/main
