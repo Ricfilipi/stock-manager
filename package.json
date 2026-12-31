@@ -1,0 +1,10 @@
+{
+  "name": "stock-manager",
+  "version": "1.0.0",
+  "description": "Inventory and sales dashboard — a portfolio-ready, local-first application",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "engines": {"node": ">=22.13"},
+  "license": "MIT"
+}
