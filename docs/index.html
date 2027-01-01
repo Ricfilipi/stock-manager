@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stockwise — painel de estoque, vendas e rentabilidade.">
+  <title>Stockwise • Gestão de estoque</title>
+  <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./style.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-logo"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 10 16 4l12 6v12l-12 6-12-6V10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 10l12 6 12-6M16 16v12" stroke="currentColor" stroke-width="2"/></svg></div><div><strong>stockwise<span>.</span></strong><small>GESTÃO DE ESTOQUE</small></div></div>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Navegação principal">
+      <button class="nav-item active" data-view="dashboard"><span aria-hidden="true">▦</span> Visão geral</button>
+      <button class="nav-item" data-view="products"><span aria-hidden="true">□</span> Produtos</button>
+      <button class="nav-item" data-view="movements"><span aria-hidden="true">⇄</span> Movimentações</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="demo"><span class="dot"></span> Ambiente demo</div><p>Dados fictícios. Alterações neste navegador, sem servidor.<br>Não inclua dados reais.</p><div class="profile"><span class="avatar">FA</span><div><strong>Filipi</strong><small>Administrador</small></div></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumbs">Workspace <span> / </span> <strong id="breadcrumb">Visão geral</strong></div><div class="top-actions"><span class="status"><span class="dot"></span> Demo online</span><span class="date-today" id="dateToday"></span></div></header>
+    <div class="content">
+      <div id="toast" role="status" aria-live="polite"></div>
+      <section id="view-dashboard">
+        <div class="page-head"><div><div class="eyebrow"><span>●</span> PAINEL DE CONTROLE</div><h1>Visão geral<span>.</span></h1><p>Monitore seus produtos, movimentações e resultados em um só lugar.</p></div><button class="primary" data-open="movement">＋ Nova movimentação</button></div>
+        <div class="filterline"><div class="period-controls"><label for="period">Período</label><select id="period"><option value="30">Últimos 30 dias</option><option value="7">Últimos 7 dias</option><option value="90">Últimos 90 dias</option><option value="all">Todo o histórico</option><option value="custom">Personalizado</option></select><div id="customDates" hidden><label>De <input id="dateFrom" type="date"></label><label>Até <input id="dateTo" type="date"></label></div></div><span class="muted">Valores em real brasileiro · BRL</span></div>
+        <div class="metrics" id="metrics" aria-live="polite"></div>
+        <div class="chart-grid">
+          <article class="panel"><div class="panel-head"><div><h2>Desempenho de vendas</h2><p>Receita e custo dos produtos vendidos por dia.</p></div><div class="legend"><span><i class="green"></i> Receita</span><span><i class="light-green"></i> Custo</span></div></div><div id="salesChart" class="chart" aria-label="Gráfico de vendas"></div></article>
+          <article class="panel"><div class="panel-head"><div><h2>Vendas por categoria</h2><p>Participação na receita do período.</p></div><span class="badge neutral">BRL</span></div><div id="categoryChart" class="category-chart"></div></article>
+        </div>
+        <div class="lower-grid">
+          <article class="panel"><div class="panel-head"><div><h2>Movimentações recentes</h2><p>Últimos registros no período selecionado.</p></div><button class="text-btn" data-goto="movements">Ver histórico →</button></div><div id="recentMovements" class="recent"></div></article>
+          <article class="panel"><div class="panel-head"><div><h2>Alertas de estoque</h2><p>Itens no limite mínimo de reposição.</p></div><span id="lowBadge" class="badge warning"></span></div><div id="lowStock" class="low-stock"></div></article>
+        </div>
+      </section>
+      <section id="view-products" hidden>
+        <div class="page-head"><div><div class="eyebrow"><span>●</span> CATÁLOGO</div><h1>Produtos<span>.</span></h1><p>Cadastre e gerencie preços, custos e níveis de reposição.</p></div><button class="primary" data-open="product">＋ Novo produto</button></div>
+        <article class="panel table-panel"><div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="productSearch" placeholder="Buscar por nome ou SKU..." autocomplete="off" aria-label="Buscar produtos"></label><select id="categoryFilter" aria-label="Filtrar categoria"><option value="">Todas as categorias</option></select><select id="productState" aria-label="Estado do produto"><option value="active">Ativos</option><option value="low">Estoque baixo</option><option value="archived">Arquivados</option><option value="all">Todos</option></select></div><div class="table-scroll"><table><thead><tr><th>Produto / SKU</th><th>Categoria</th><th>Estoque</th><th>Custo médio</th><th>Preço</th><th>Status</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table></div><div class="table-footer" id="productCount"></div></article>
+      </section>
+      <section id="view-movements" hidden>
+        <div class="page-head"><div><div class="eyebrow"><span>●</span> OPERAÇÕES</div><h1>Movimentações<span>.</span></h1><p>Registre entradas, saídas e vendas com histórico permanente.</p></div><button class="primary" data-open="movement">＋ Nova movimentação</button></div>
+        <article class="panel table-panel"><div class="toolbar wrap"><select id="movementProduct" aria-label="Filtrar produto"><option value="">Todos os produtos</option></select><select id="movementType" aria-label="Filtrar tipo"><option value="">Todos os tipos</option><option value="entry">Entrada</option><option value="exit">Saída</option><option value="sale">Venda</option></select><label>De <input id="movementFrom" type="date"></label><label>Até <input id="movementTo" type="date"></label><a class="secondary" id="exportCsv" download="movimentos.csv" href="#">↓ Exportar CSV</a></div><div class="table-scroll"><table><thead><tr><th>Data e horário (UTC)</th><th>Produto / SKU</th><th>Tipo</th><th>Quantidade</th><th>Custo unit.</th><th>Preço unit.</th><th>Observação</th></tr></thead><tbody id="movementRows"></tbody></table></div><div class="table-footer" id="movementCount"></div></article>
+      </section>
+      <footer>Stockwise <span>•</span> Projeto de portfólio <span>•</span> Dados locais de demonstração <span>•</span> <button id="resetDemo" class="text-btn" type="button">Restaurar dados demo</button></footer>
+    </div>
+  </main>
+  <dialog id="productDialog" aria-labelledby="productTitle"><form id="productForm"><div class="dialog-head"><div><div class="eyebrow">CATÁLOGO</div><h2 id="productTitle">Novo produto</h2></div><button type="button" class="close" data-close="productDialog" aria-label="Fechar">×</button></div><input type="hidden" id="productId"><div class="form-grid"><label class="wide">Nome do produto<input id="productName" maxlength="100" required placeholder="Ex.: Mouse sem fio"></label><label>SKU<input id="productSku" maxlength="32" required placeholder="TEC-005"></label><label>Categoria<input id="productCategory" maxlength="60" required list="categoryList" placeholder="Tecnologia"><datalist id="categoryList"></datalist></label><label>Custo unitário (R$)<input id="productCost" type="number" min="0" max="1000000" step="0.01" required></label><label>Preço de venda (R$)<input id="productPrice" type="number" min="0" max="1000000" step="0.01" required></label><label>Estoque mínimo<input id="productMinimum" type="number" min="0" max="100000" step="1" required></label></div><p class="form-note">O estoque é atualizado apenas por movimentações. O custo médio acompanha as entradas e pode ser ajustado no cadastro.</p><div class="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" data-close="productDialog">Cancelar</button><button class="primary" type="submit">Salvar produto</button></div></form></dialog>
+  <dialog id="movementDialog" aria-labelledby="movementTitle"><form id="movementForm"><div class="dialog-head"><div><div class="eyebrow">OPERAÇÕES</div><h2 id="movementTitle">Nova movimentação</h2></div><button type="button" class="close" data-close="movementDialog" aria-label="Fechar">×</button></div><div class="form-grid"><label class="wide">Produto<select id="movementSelect" required></select></label><div id="stockHint" class="form-note wide"></div><label>Tipo<select id="movementKind"><option value="entry">Entrada de estoque</option><option value="sale">Venda</option><option value="exit">Saída / ajuste</option></select></label><label>Quantidade<input id="movementQty" type="number" min="1" max="100000" step="1" value="1" required></label><label id="unitCostLabel">Custo unitário (R$)<input id="movementCost" type="number" min="0" max="1000000" step="0.01"></label><label id="unitPriceLabel" hidden>Preço de venda (R$)<input id="movementPrice" type="number" min="0" max="1000000" step="0.01"></label><label class="wide">Observação (opcional)<textarea id="movementNote" maxlength="300" rows="3" placeholder="Ex.: recebimento fornecedor"></textarea></label></div><div class="dialog-error" role="alert"></div><p class="form-note">Movimentações são permanentes para manter rastreabilidade.</p><div class="dialog-actions"><button type="button" class="secondary" data-close="movementDialog">Cancelar</button><button class="primary" type="submit">Registrar movimento</button></div></form></dialog>
+</body></html>
