@@ -36,7 +36,13 @@ flowchart LR
 
 The HTTP server delivers the frontend, JSON API and CSV exports. Domain rules and database access are kept in `src/db.js`. Monetary values are integer cents and movement timestamps use UTC. No production dependencies are needed.
 
-## Run locally
+## Live demo
+
+**[Open Stockwise in your browser](https://ricfilipi.github.io/stock-manager/)** — no installation needed.
+
+The publicly hosted GitHub Pages demo is a static, interactive browser-only adaptation of the same UI, with synthetic records, catalog edits, stock movements, sales, charts, and CSV exports. Edits stay in this browser via `localStorage` when available. There is no hosted Node.js API or remote SQLite database. The **Restaurar dados demo** button restores the demo-only records. Never enter real data.
+
+## Run locally (Node.js + SQLite)
 
 Node.js 22.13+ with native `node:sqlite`; Node.js 24 LTS recommended.
 
