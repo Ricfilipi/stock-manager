@@ -47,7 +47,13 @@ A camada web é entregue pelo próprio servidor HTTP. A API serve JSON e CSV, e 
 
 A implementação não depende de frameworks nem pacotes externos em produção, reduzindo o atrito para o avaliador executar o projeto.
 
-## Executar
+## Demonstração online
+
+**[Abrir Stockwise no navegador](https://ricfilipi.github.io/stock-manager/)** — sem instalação.
+
+A versão pública é uma demonstração interativa estática, servida pelo GitHub Pages. Usa os mesmos componentes visuais, dados fictícios e operações de catálogo, entradas, saídas, vendas, gráficos e CSV. Alterações são armazenadas no próprio navegador (`localStorage`, quando disponível); não há servidor, banco SQLite remoto nem armazenamento de dados pessoais. O botão **Restaurar dados demo** elimina apenas as alterações desta demonstração no navegador. Não use dados reais.
+
+## Executar localmente (Node.js + SQLite)
 
 Requer Node.js 22.13 ou superior, com o módulo nativo `node:sqlite` disponível. Recomenda-se Node.js 24 LTS.
 
