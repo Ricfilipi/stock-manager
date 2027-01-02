@@ -1,5 +1,7 @@
 # Stockwise · Gestão de estoque
 
+[![Abrir a demo online](https://img.shields.io/badge/%E2%96%B6%20Abrir%20a%20demo%20online-clique%20aqui-2ea44f?style=for-the-badge)](https://ricfilipi.github.io/stock-manager/)
+
 <!-- real-dashboard-screenshot:start -->
 ![Stockwise — painel de estoque](docs/dashboard.png)
 
@@ -62,7 +64,7 @@ node --version
 npm start
 ```
 
-Acesse **http://127.0.0.1:3000**. Não é necessário instalar dependências de execução nem cadastrar uma conta.
+Acesse `http://127.0.0.1:3000`. Não é necessário instalar dependências de execução nem cadastrar uma conta.
 
 Na primeira execução, o arquivo `data/stock.sqlite` é criado e populado exclusivamente com dados fictícios. Os dados permanecem ao reiniciar. Para usar outro arquivo, uma porta diferente, ou começar sem o dataset demo, configure:
 

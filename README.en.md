@@ -50,7 +50,7 @@ Node.js 22.13+ with native `node:sqlite`; Node.js 24 LTS recommended.
 npm start
 ```
 
-Open **http://127.0.0.1:3000**. The first launch creates `data/stock.sqlite` and fictional demo records. Data persists across restarts.
+Open `http://127.0.0.1:3000` (your computer only). The first launch creates `data/stock.sqlite` and fictional demo records. Data persists across restarts.
 
 Start with a separate, empty database:
 
